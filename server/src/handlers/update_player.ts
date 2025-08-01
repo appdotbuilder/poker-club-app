@@ -1,20 +1,57 @@
 
+import { db } from '../db';
+import { playersTable } from '../db/schema';
 import { type UpdatePlayerInput, type Player } from '../schema';
+import { eq } from 'drizzle-orm';
 
 export const updatePlayer = async (input: UpdatePlayerInput): Promise<Player> => {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is to update an existing player's information
-    // and return the updated player data.
-    return Promise.resolve({
-        id: input.id,
-        user_id: 0,
-        name: input.name || 'placeholder_name',
-        photo_url: input.photo_url || null,
-        phone: input.phone || null,
-        email: input.email || 'placeholder@email.com',
-        state: input.state || null,
-        city: input.city || null,
-        created_at: new Date(),
-        updated_at: new Date()
-    });
+  try {
+    // Build update object with only provided fields
+    const updateData: Partial<{
+      name: string;
+      photo_url: string | null;
+      phone: string | null;
+      email: string;
+      state: string | null;
+      city: string | null;
+      updated_at: Date;
+    }> = {
+      updated_at: new Date()
+    };
+
+    if (input.name !== undefined) {
+      updateData.name = input.name;
+    }
+    if (input.photo_url !== undefined) {
+      updateData.photo_url = input.photo_url;
+    }
+    if (input.phone !== undefined) {
+      updateData.phone = input.phone;
+    }
+    if (input.email !== undefined) {
+      updateData.email = input.email;
+    }
+    if (input.state !== undefined) {
+      updateData.state = input.state;
+    }
+    if (input.city !== undefined) {
+      updateData.city = input.city;
+    }
+
+    // Update the player record
+    const result = await db.update(playersTable)
+      .set(updateData)
+      .where(eq(playersTable.id, input.id))
+      .returning()
+      .execute();
+
+    if (result.length === 0) {
+      throw new Error(`Player with id ${input.id} not found`);
+    }
+
+    return result[0];
+  } catch (error) {
+    console.error('Player update failed:', error);
+    throw error;
+  }
 };

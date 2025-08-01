@@ -1,9 +1,19 @@
 
+import { db } from '../db';
+import { tournamentRegistrationsTable } from '../db/schema';
 import { type TournamentRegistration } from '../schema';
+import { eq } from 'drizzle-orm';
 
 export const getTournamentRegistrations = async (tournamentId: number): Promise<TournamentRegistration[]> => {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is to fetch all registrations for a specific tournament
-    // for administrator viewing and management.
-    return Promise.resolve([]);
+  try {
+    const results = await db.select()
+      .from(tournamentRegistrationsTable)
+      .where(eq(tournamentRegistrationsTable.tournament_id, tournamentId))
+      .execute();
+
+    return results;
+  } catch (error) {
+    console.error('Failed to get tournament registrations:', error);
+    throw error;
+  }
 };

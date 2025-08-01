@@ -1,9 +1,21 @@
 
+import { db } from '../db';
+import { tournamentsTable } from '../db/schema';
 import { type Tournament } from '../schema';
 
 export const getTournaments = async (): Promise<Tournament[]> => {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is to fetch all tournaments from the database
-    // for both player viewing and administrator management.
-    return Promise.resolve([]);
+  try {
+    const results = await db.select()
+      .from(tournamentsTable)
+      .execute();
+
+    // Convert numeric fields back to numbers
+    return results.map(tournament => ({
+      ...tournament,
+      guaranteed_prize: parseFloat(tournament.guaranteed_prize)
+    }));
+  } catch (error) {
+    console.error('Failed to fetch tournaments:', error);
+    throw error;
+  }
 };
